@@ -8,9 +8,9 @@ type Props = {
   description?: string | null;
 };
 
-// The About page's YouTube video: centred heading and text above a 16:9
-// player, on the plain page background like the introduction.
-export default function AboutVideo({ videoId, title, description }: Props) {
+// A YouTube video section (About and Queens pages): centred heading and text above a 16:9
+// player, on the plain page background.
+export default function VideoSection({ videoId, title, description }: Props) {
   const paragraphs = toParagraphs(description);
 
   return (

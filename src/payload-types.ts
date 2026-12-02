@@ -94,6 +94,7 @@ export interface Config {
   globals: {
     'home-page': HomePage;
     'about-page': AboutPage;
+    'queens-page': QueensPage;
     availability: Availability;
     'site-settings': SiteSetting;
     labels: Label;
@@ -101,6 +102,7 @@ export interface Config {
   globalsSelect: {
     'home-page': HomePageSelect<false> | HomePageSelect<true>;
     'about-page': AboutPageSelect<false> | AboutPageSelect<true>;
+    'queens-page': QueensPageSelect<false> | QueensPageSelect<true>;
     availability: AvailabilitySelect<false> | AvailabilitySelect<true>;
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     labels: LabelsSelect<false> | LabelsSelect<true>;
@@ -142,8 +144,26 @@ export interface Product {
   name: string;
   slug: string;
   category: 'queen-bees' | 'queen-cells' | 'bee-nucs';
+  /**
+   * Small capitals above the name on the card, e.g. “Apis mellifera cecropia”.
+   */
+  scientificName?: string | null;
   description?: string | null;
   image?: (number | null) | Media;
+  /**
+   * Optional chip on the photo, e.g. “Available — 2027 season”. Leave empty to hide it.
+   */
+  availabilityLabel?: string | null;
+  /**
+   * Bullet list on the product card. The bold part comes first, then the rest of the sentence.
+   */
+  features?:
+    | {
+        title: string;
+        text?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Price in euros
    */
@@ -334,8 +354,17 @@ export interface ProductsSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
   category?: T;
+  scientificName?: T;
   description?: T;
   image?: T;
+  availabilityLabel?: T;
+  features?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        id?: T;
+      };
   price?: T;
   priceHidden?: T;
   active?: T;
@@ -641,6 +670,69 @@ export interface AboutPage {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "queens-page".
+ */
+export interface QueensPage {
+  id: number;
+  hero?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Set the focal point to keep the subject in view.
+     */
+    image?: (number | null) | Media;
+    interestLabel?: string | null;
+    typesLabel?: string | null;
+  };
+  story?: {
+    eyebrow?: string | null;
+    title?: string | null;
+    /**
+     * Leave a blank line between paragraphs.
+     */
+    description?: string | null;
+    /**
+     * Leave empty to show an empty tinted frame.
+     */
+    image?: (number | null) | Media;
+  };
+  quote?: {
+    /**
+     * Without the quotation marks — the page adds them.
+     */
+    text?: string | null;
+    author?: string | null;
+    role?: string | null;
+  };
+  video?: {
+    title?: string | null;
+    /**
+     * Optional. Leave a blank line between paragraphs.
+     */
+    description?: string | null;
+    /**
+     * Paste the video's YouTube link, e.g. https://www.youtube.com/watch?v=… Leave empty to hide the section.
+     */
+    youtubeUrl?: string | null;
+  };
+  types?: {
+    eyebrow?: string | null;
+    title?: string | null;
+    description?: string | null;
+    note?: string | null;
+  };
+  interest?: {
+    eyebrow?: string | null;
+    title?: string | null;
+    description?: string | null;
+    formTitle?: string | null;
+    formDescription?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "availability".
  */
 export interface Availability {
@@ -731,16 +823,23 @@ export interface Label {
     shipping_notice?: string | null;
     price_hidden?: string | null;
     order_button?: string | null;
+    features_heading?: string | null;
+    price_label?: string | null;
+    reserve_button?: string | null;
+    price_from?: string | null;
   };
   order_form?: {
     name?: string | null;
     email?: string | null;
     phone?: string | null;
     quantity?: string | null;
+    product?: string | null;
     notes?: string | null;
     submit?: string | null;
     success?: string | null;
     error?: string | null;
+    invalid?: string | null;
+    field_invalid?: string | null;
   };
   home?: {
     available?: string | null;
@@ -901,6 +1000,63 @@ export interface AboutPageSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "queens-page_select".
+ */
+export interface QueensPageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+        interestLabel?: T;
+        typesLabel?: T;
+      };
+  story?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        description?: T;
+        image?: T;
+      };
+  quote?:
+    | T
+    | {
+        text?: T;
+        author?: T;
+        role?: T;
+      };
+  video?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        youtubeUrl?: T;
+      };
+  types?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        description?: T;
+        note?: T;
+      };
+  interest?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        description?: T;
+        formTitle?: T;
+        formDescription?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "availability_select".
  */
 export interface AvailabilitySelect<T extends boolean = true> {
@@ -985,6 +1141,10 @@ export interface LabelsSelect<T extends boolean = true> {
         shipping_notice?: T;
         price_hidden?: T;
         order_button?: T;
+        features_heading?: T;
+        price_label?: T;
+        reserve_button?: T;
+        price_from?: T;
       };
   order_form?:
     | T
@@ -993,10 +1153,13 @@ export interface LabelsSelect<T extends boolean = true> {
         email?: T;
         phone?: T;
         quantity?: T;
+        product?: T;
         notes?: T;
         submit?: T;
         success?: T;
         error?: T;
+        invalid?: T;
+        field_invalid?: T;
       };
   home?:
     | T

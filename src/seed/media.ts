@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import type { Payload } from "payload";
 
-type GlobalSlug = "home-page" | "about-page" | "site-settings";
+type GlobalSlug = "home-page" | "about-page" | "queens-page" | "site-settings";
 
 type Asset = {
   global: GlobalSlug;
@@ -19,7 +19,10 @@ type Asset = {
   focal?: { x: number; y: number }; // percent; keeps the subject in view when cropped
 };
 
-const pexels = (id: number, slug: string) =>
+// A product photo, matched to its product by slug
+type ProductAsset = Omit<Asset, "global" | "field"> & { productSlug: string };
+
+const pexels =(id: number, slug: string) =>
   `https://images.pexels.com/photos/${id}/${slug}.jpeg?auto=compress&cs=tinysrgb&w=1600`;
 const unsplash = (id: string, width = 1600) => `https://images.unsplash.com/photo-${id}?w=${width}&q=80&fm=jpg`;
 
@@ -121,9 +124,38 @@ const ASSETS: Asset[] = [
   },
 ];
 
+// Queens page and breed cards — placeholders reusing photos already in Media
+// (same filename), until the client sends their own
+const queenRearing = {
+  source: unsplash("1619522893151-bb5138b60292"),
+  filename: "about-queen-rearing.jpg",
+  alt: { el: "Σημαδεμένη βασίλισσα ανάμεσα σε εργάτριες πάνω στην κηρήθρα", en: "Marked queen bee among workers on the comb" },
+};
+
+ASSETS.push(
+  { global: "queens-page", field: "hero.image", ...queenRearing },
+  {
+    global: "queens-page",
+    field: "story.image",
+    source: unsplash("1586779161268-51d3e65d20fb"),
+    filename: "why-service.jpg",
+    alt: { el: "Μελισσοκόμος σηκώνει πλαίσιο γόνου από την κυψέλη", en: "Beekeeper lifting a brood frame from a hive" },
+  },
+);
+
+const PRODUCT_ASSETS: ProductAsset[] = [
+  {
+    productSlug: "cecropia-queen",
+    source: pexels(36766950, "pexels-photo-36766950/free-photo-of-close-up-of-honey-bees-on-active-honeycomb"),
+    filename: "offer-queen-bees.jpg",
+    alt: { el: "Μέλισσες πάνω σε ενεργή κηρήθρα", en: "Queen bee on honeycomb" },
+  },
+  { productSlug: "caucasica-queen", ...queenRearing },
+];
+
 const MIME_BY_EXT: Record<string, string> = { ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4" };
 
-async function loadFile(asset: Asset) {
+async function loadFile(asset: Pick<Asset, "source" | "filename">) {
   if (asset.source.startsWith("/")) {
     const data = readFileSync(path.join(process.cwd(), "public", asset.source));
     return { data, mimetype: MIME_BY_EXT[path.extname(asset.filename)], name: asset.filename, size: data.length };
@@ -153,6 +185,39 @@ function withValueAt(doc: Record<string, unknown>, dotPath: string, value: unkno
   return { [top]: copy };
 }
 
+// The Media id of the asset's file, uploading it first if it isn't in Media yet
+async function findOrUploadMedia(payload: Payload, asset: Omit<Asset, "global" | "field">) {
+  const existing = await payload.find({ collection: "media", where: { filename: { equals: asset.filename } }, limit: 1 });
+  if (existing.docs[0]) return existing.docs[0].id;
+
+  const created = await payload.create({
+    collection: "media",
+    locale: "el",
+    data: { alt: asset.alt.el, ...(asset.focal && { focalX: asset.focal.x, focalY: asset.focal.y }) },
+    file: await loadFile(asset),
+  });
+  await payload.update({ collection: "media", id: created.id, locale: "en", data: { alt: asset.alt.en } });
+  payload.logger.info(`uploaded ${asset.filename} → ${created.url}`);
+  return created.id;
+}
+
+async function importProductMedia(payload: Payload) {
+  for (const asset of PRODUCT_ASSETS) {
+    const { docs } = await payload.find({
+      collection: "products",
+      where: { slug: { equals: asset.productSlug } },
+      depth: 0,
+      limit: 1,
+    });
+    const product = docs[0];
+    if (!product || product.image) continue;
+
+    const image = await findOrUploadMedia(payload, asset);
+    await payload.update({ collection: "products", id: product.id, data: { image } });
+    payload.logger.info(`attached ${asset.filename} to product ${asset.productSlug}`);
+  }
+}
+
 export async function importMedia(payload: Payload) {
   for (const asset of ASSETS) {
     const current = (await payload.findGlobal({ slug: asset.global, locale: "el", depth: 0 })) as unknown as Record<string, unknown>;
@@ -161,20 +226,7 @@ export async function importMedia(payload: Payload) {
       continue;
     }
 
-    const existing = await payload.find({ collection: "media", where: { filename: { equals: asset.filename } }, limit: 1 });
-    let mediaId = existing.docs[0]?.id;
-
-    if (!mediaId) {
-      const created = await payload.create({
-        collection: "media",
-        locale: "el",
-        data: { alt: asset.alt.el, ...(asset.focal && { focalX: asset.focal.x, focalY: asset.focal.y }) },
-        file: await loadFile(asset),
-      });
-      await payload.update({ collection: "media", id: created.id, locale: "en", data: { alt: asset.alt.en } });
-      mediaId = created.id;
-      payload.logger.info(`uploaded ${asset.filename} → ${created.url}`);
-    }
+    const mediaId = await findOrUploadMedia(payload, asset);
 
     await payload.updateGlobal({
       slug: asset.global,
@@ -183,4 +235,6 @@ export async function importMedia(payload: Payload) {
     });
     payload.logger.info(`attached ${asset.filename} to ${asset.global}.${asset.field}`);
   }
+
+  await importProductMedia(payload);
 }

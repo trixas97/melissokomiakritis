@@ -11,6 +11,7 @@ import { Orders } from "./collections/Orders";
 import { Availability } from "./globals/Availability";
 import { AboutPage } from "./globals/AboutPage";
 import { HomePage } from "./globals/HomePage";
+import { QueensPage } from "./globals/QueensPage";
 import { SiteSettings } from "./globals/SiteSettings";
 import { Labels } from "./globals/Labels";
 import { migrations } from "./migrations";
@@ -28,7 +29,7 @@ export default buildConfig({
   },
 
   collections: [Products, Orders, Media, Users],
-  globals: [HomePage, AboutPage, Availability, SiteSettings, Labels],
+  globals: [HomePage, AboutPage, QueensPage, Availability, SiteSettings, Labels],
 
   // PostgreSQL via Drizzle. In dev the schema is auto-pushed; in production
   // (NODE_ENV=production) the migrations in src/migrations run on startup,

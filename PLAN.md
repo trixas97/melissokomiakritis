@@ -44,8 +44,8 @@ Replacing the existing brochure site at melissokomiakritis.gr with a modern bili
 - [x] 3. Tailwind color config + base layout (Navbar, Footer, LanguageToggle)
 - [x] 4. i18n setup (next-intl, Greek + English message files)
 - [x] 5. Home page
-- [ ] 6. Category pages (Queens, Cells, Bee Nucs) + ProductCard component — placeholder pages exist
-- [ ] 7. OrderForm component + `createOrder` server action (Zod + Payload Local API)
+- [ ] 6. Category pages (Queens, Cells, Bee Nucs) + ProductCard component — Queens done (`queens-page` global + queen-bees products as cards); Cells/Nucs still placeholders
+- [x] 7. OrderForm component + `createOrder` server action (Zod + Payload Local API) — `src/lib/orders.ts`, used on the Queens page
 - [ ] 8. Email templates + Resend integration (Orders `afterChange` hook)
 - [ ] 9. About, FAQs, Contact pages — About done: "Our story" full-screen hero + 3 topic sections (content in `about-page` global)
 - [x] 10. Admin login — Payload auth (`Users` collection)

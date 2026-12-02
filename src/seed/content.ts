@@ -6,6 +6,7 @@ import type { Payload } from "payload";
 import el from "../messages/el.json";
 import en from "../messages/en.json";
 import { LABEL_KEYS } from "../globals/Labels";
+import { seedQueens } from "./queens";
 
 const ABOUT_VIDEO_URL = "https://www.youtube.com/watch?v=4xrMltwE6YI";
 
@@ -229,6 +230,9 @@ export async function seedContent(payload: Payload) {
     }
     payload.logger.info("Seeded About page eyebrows and buttons");
   }
+
+  // Queens page and the breed cards (see ./queens.ts)
+  await seedQueens(payload);
 
   // Home page — the texts the site showed before they moved into Payload.
   // The badge and small card labels were the same in both languages.

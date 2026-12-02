@@ -9,7 +9,7 @@ import AboutStoryHero from "@/components/about/AboutStoryHero";
 import AboutIntro from "@/components/about/AboutIntro";
 import AboutSplit from "@/components/about/AboutSplit";
 import AboutBand from "@/components/about/AboutBand";
-import AboutVideo from "@/components/about/AboutVideo";
+import VideoSection from "@/components/shared/VideoSection";
 
 type Props = {
   params: Promise<{ locale: string }>;
@@ -59,7 +59,7 @@ export default async function AboutPage({ params }: Props) {
         ))}
 
         {videoId && (
-          <AboutVideo
+          <VideoSection
             videoId={videoId}
             title={pick(content.video?.title, t("video_title"))}
             description={content.video?.description}
