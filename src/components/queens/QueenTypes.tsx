@@ -26,9 +26,9 @@ export default function QueenTypes({ eyebrow, title, description, note, products
         </Reveal>
 
         <div className="mt-14 grid grid-cols-1 gap-8 lg:grid-cols-2 lg:gap-10">
-          {products.map((product, index) => (
+          {products.map((product) => (
             <Reveal key={product.id} className="flex">
-              <ProductCard product={product} accent={index % 2 === 1} />
+              <ProductCard product={product} />
             </Reveal>
           ))}
         </div>

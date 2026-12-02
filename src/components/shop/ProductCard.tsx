@@ -6,13 +6,12 @@ import type { Product } from "@/payload-types";
 
 type Props = {
   product: Product;
-  accent?: boolean; // filled amber Reserve button
 };
 
 // One product as a card: photo with the availability chip and the name over
 // it, then the description, the key features and the price with a button
 // that preselects the product in the order form.
-export default async function ProductCard({ product, accent = false }: Props) {
+export default async function ProductCard({ product }: Props) {
   const t = await getTranslations("shop");
   const image = resolveImage(product.image);
   const features = product.features ?? [];
@@ -83,7 +82,7 @@ export default async function ProductCard({ product, accent = false }: Props) {
             <span className="block text-xs text-fg-muted">{t("price_label")}</span>
             <span className="text-base font-bold text-fg">{price}</span>
           </div>
-          <ReserveButton productId={product.id} label={t("reserve_button")} accent={accent} />
+          <ReserveButton productId={product.id} label={t("reserve_button")} />
         </div>
       </div>
     </article>
