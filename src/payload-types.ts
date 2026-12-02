@@ -538,48 +538,103 @@ export interface HomePage {
 export interface AboutPage {
   id: number;
   story?: {
+    /**
+     * Optional small capitals above the title, e.g. “Since 1990”.
+     */
+    eyebrow?: string | null;
+    /**
+     * Large title over the photo.
+     */
     title?: string | null;
+    /**
+     * Leave empty to show an empty tinted frame.
+     */
+    image?: (number | null) | Media;
+    /**
+     * Heading of the centred text under the photo.
+     */
+    introTitle?: string | null;
     /**
      * Leave a blank line between paragraphs.
      */
     description?: string | null;
-    /**
-     * Leave empty to show the placeholder photo.
-     */
-    image?: (number | null) | Media;
   };
   beekeeping?: {
+    /**
+     * Optional small capitals above the title, e.g. “Since 1990”.
+     */
+    eyebrow?: string | null;
     title?: string | null;
     /**
      * Leave a blank line between paragraphs.
      */
     description?: string | null;
     /**
-     * Leave empty to show the placeholder photo.
+     * Leave empty to show an empty tinted frame.
      */
     image?: (number | null) | Media;
+    /**
+     * Optional. Leave the label empty to hide the button.
+     */
+    button?: {
+      label?: string | null;
+      link?: ('queens' | 'cells' | 'nucs' | 'gallery' | 'faqs' | 'contact') | null;
+    };
   };
   queenRearing?: {
+    /**
+     * Optional small capitals above the title, e.g. “Since 1990”.
+     */
+    eyebrow?: string | null;
     title?: string | null;
     /**
      * Leave a blank line between paragraphs.
      */
     description?: string | null;
     /**
-     * Leave empty to show the placeholder photo.
+     * Leave empty to show an empty tinted frame.
      */
     image?: (number | null) | Media;
+    /**
+     * Optional. Leave the label empty to hide the button.
+     */
+    button?: {
+      label?: string | null;
+      link?: ('queens' | 'cells' | 'nucs' | 'gallery' | 'faqs' | 'contact') | null;
+    };
   };
   nucs?: {
+    /**
+     * Optional small capitals above the title, e.g. “Since 1990”.
+     */
+    eyebrow?: string | null;
     title?: string | null;
     /**
      * Leave a blank line between paragraphs.
      */
     description?: string | null;
     /**
-     * Leave empty to show the placeholder photo.
+     * Leave empty to show an empty tinted frame.
      */
     image?: (number | null) | Media;
+    /**
+     * Optional. Leave the label empty to hide the button.
+     */
+    button?: {
+      label?: string | null;
+      link?: ('queens' | 'cells' | 'nucs' | 'gallery' | 'faqs' | 'contact') | null;
+    };
+  };
+  video?: {
+    title?: string | null;
+    /**
+     * Optional. Leave a blank line between paragraphs.
+     */
+    description?: string | null;
+    /**
+     * Paste the video's YouTube link, e.g. https://www.youtube.com/watch?v=… Leave empty to hide the section.
+     */
+    youtubeUrl?: string | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -625,9 +680,13 @@ export interface SiteSetting {
    */
   siteName?: string | null;
   /**
-   * Shown in the navbar and the footer.
+   * Shown in the navbar and the footer (dark theme). Light lettering works best.
    */
   logo?: (number | null) | Media;
+  /**
+   * The same logo with dark lettering, for the light theme. Leave empty to use the logo above.
+   */
+  logoLight?: (number | null) | Media;
   seo?: {
     title?: string | null;
     description?: string | null;
@@ -660,6 +719,7 @@ export interface Label {
     faqs?: string | null;
     gallery?: string | null;
     contact?: string | null;
+    theme_light?: string | null;
   };
   footer?: {
     quick_links?: string | null;
@@ -684,9 +744,6 @@ export interface Label {
   };
   home?: {
     available?: string | null;
-  };
-  about?: {
-    discover?: string | null;
   };
   gallery?: {
     title?: string | null;
@@ -783,30 +840,60 @@ export interface AboutPageSelect<T extends boolean = true> {
   story?:
     | T
     | {
+        eyebrow?: T;
         title?: T;
-        description?: T;
         image?: T;
+        introTitle?: T;
+        description?: T;
       };
   beekeeping?:
     | T
     | {
+        eyebrow?: T;
         title?: T;
         description?: T;
         image?: T;
+        button?:
+          | T
+          | {
+              label?: T;
+              link?: T;
+            };
       };
   queenRearing?:
     | T
     | {
+        eyebrow?: T;
         title?: T;
         description?: T;
         image?: T;
+        button?:
+          | T
+          | {
+              label?: T;
+              link?: T;
+            };
       };
   nucs?:
     | T
     | {
+        eyebrow?: T;
         title?: T;
         description?: T;
         image?: T;
+        button?:
+          | T
+          | {
+              label?: T;
+              link?: T;
+            };
+      };
+  video?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        youtubeUrl?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -846,6 +933,7 @@ export interface AvailabilitySelect<T extends boolean = true> {
 export interface SiteSettingsSelect<T extends boolean = true> {
   siteName?: T;
   logo?: T;
+  logoLight?: T;
   seo?:
     | T
     | {
@@ -881,6 +969,7 @@ export interface LabelsSelect<T extends boolean = true> {
         faqs?: T;
         gallery?: T;
         contact?: T;
+        theme_light?: T;
       };
   footer?:
     | T
@@ -913,11 +1002,6 @@ export interface LabelsSelect<T extends boolean = true> {
     | T
     | {
         available?: T;
-      };
-  about?:
-    | T
-    | {
-        discover?: T;
       };
   gallery?:
     | T
