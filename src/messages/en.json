@@ -35,7 +35,11 @@
     "title": "Our Products",
     "shipping_notice": "We ship live bees within Greece only. Orders are confirmed by phone/email after submission.",
     "price_hidden": "Contact us for pricing",
-    "order_button": "Place Order"
+    "order_button": "Place Order",
+    "features_heading": "Key features",
+    "price_label": "Price & orders",
+    "reserve_button": "Reserve",
+    "price_from": "€{price} per queen"
   },
   "order_form": {
     "name": "Full Name",
@@ -45,13 +49,25 @@
     "notes": "Notes (optional)",
     "submit": "Submit Order",
     "success": "Order received! We will contact you shortly to confirm.",
-    "error": "Something went wrong. Please try again."
+    "error": "Something went wrong. Please try again.",
+    "product": "Breed",
+    "invalid": "Please check the highlighted fields.",
+    "field_invalid": "Please check this field."
   },
   "gallery": { "title": "Gallery" },
   "faqs": { "title": "Frequently Asked Questions" },
   "about": {
     "story_title": "Our Story",
     "video_title": "See Us at Work"
+  },
+  "queens": {
+    "hero_title": "Queen Bees",
+    "interest_cta": "Register Interest",
+    "types_cta": "See the Breeds",
+    "video_title": "See the Production Process",
+    "types_title": "The Breeds We Raise",
+    "interest_title": "Interested in ordering queens?",
+    "form_title": "Quick Interest Form"
   },
   "contact": { "title": "Contact" },
   "months": {

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { ImageSource } from "@/lib/media";
-import ParallaxLayer from "@/components/about/ParallaxLayer";
+import ParallaxLayer from "@/components/shared/ParallaxLayer";
 
 type Props = {
   eyebrow?: string | null;

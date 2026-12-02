@@ -26,3 +26,22 @@ export const getAvailability = cache(async () =>
 export const getLabels = cache(async (locale: Locale) =>
   (await getPayloadClient()).findGlobal({ slug: "labels", locale }),
 );
+
+export const getQueensPage = cache(async (locale: Locale) =>
+  (await getPayloadClient()).findGlobal({ slug: "queens-page", locale, depth: 1 }),
+);
+
+type ProductCategory = "queen-bees" | "queen-cells" | "bee-nucs";
+
+// Active products of one category, in the order they were added
+export const getProducts = cache(async (category: ProductCategory, locale: Locale) => {
+  const { docs } = await (await getPayloadClient()).find({
+    collection: "products",
+    where: { and: [{ category: { equals: category } }, { active: { equals: true } }] },
+    sort: "createdAt",
+    locale,
+    depth: 1,
+    limit: 50,
+  });
+  return docs;
+});
